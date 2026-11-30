@@ -1,0 +1,4 @@
+# Wokwi Library List (Arduino Library Manager; tidak perlu upload library kustom)
+PubSubClient@2.8.0
+LiquidCrystal I2C@1.1.2
+ESP32Servo@3.2.1

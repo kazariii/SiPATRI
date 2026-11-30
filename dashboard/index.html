@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pemantauan Infus &amp; Deteksi Jatuh — MQTT + PQC</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Pemantauan Infus &amp; Deteksi Jatuh</h1>
+      <p class="sub">2 ESP32 (Wokwi) · MQTT broker publik · ML-KEM-512 + FN-DSA-512 + ChaCha20-Poly1305</p>
+    </div>
+    <div class="pills">
+      <span id="pill-broker" class="pill off">Broker: belum tersambung</span>
+      <span id="pill-session" class="pill off">Sesi PQC: tidak aktif</span>
+    </div>
+  </header>
+
+  <section id="key-panel" class="card">
+    <h2>Muat kunci dashboard</h2>
+    <p>Dashboard adalah client PQC terhadap Nurse Station. Kunci privatnya tidak di-hosting: pilih berkas
+      <code>dashboard-key.json</code> (dibuat oleh <code>tools/wokwi/bundle.py</code>). Kunci hanya diproses di browser ini.</p>
+    <label class="file">
+      <input id="key-file" type="file" accept=".json,application/json">
+      Pilih dashboard-key.json
+    </label>
+    <label class="check"><input id="key-remember" type="checkbox"> Ingat di browser ini (localStorage)</label>
+    <p id="key-error" class="error" hidden></p>
+  </section>
+
+  <main id="app" hidden>
+    <section class="card bed">
+      <div class="bed-head">
+        <h2>Ranjang 01</h2>
+        <span id="bed-fresh" class="pill off">menunggu data</span>
+      </div>
+      <div class="metrics">
+        <div><span class="label">Sisa infus</span><span id="m-ml" class="value">–</span><span class="unit">mL</span></div>
+        <div><span class="label">Laju aliran</span><span id="m-mlh" class="value">–</span><span class="unit">mL/jam</span></div>
+        <div><span class="label">Kemiringan tubuh</span><span id="m-tilt" class="value">–</span><span class="unit">°</span></div>
+        <div><span class="label">Klem infus</span><span id="m-clamp" class="value">–</span></div>
+      </div>
+      <div id="flags" class="flags"></div>
+      <canvas id="chart" width="900" height="220" aria-label="Grafik sisa infus"></canvas>
+      <p class="hint">Grafik sisa infus (mL) 10 menit terakhir. Waktu = waktu terima di browser.</p>
+    </section>
+
+    <section class="card">
+      <h2>Alur komunikasi MQTT</h2>
+      <div class="flow">
+        <div class="node"><b>ESP32 Ranjang 01</b><small>HX711 · MPU6050 · servo klem</small></div>
+        <div class="link">
+          <div class="arrow" id="a-bed-up">ranjang01/up →<span>0</span></div>
+          <div class="arrow back" id="a-bed-down">← ranjang01/down<span>0</span></div>
+        </div>
+        <div class="node hub"><b>ESP32 Nurse Station</b><small>LCD · alarm pusat · server PQC</small></div>
+        <div class="link">
+          <div class="arrow" id="a-dash-down">dashboard/down →<span>0</span></div>
+          <div class="arrow back" id="a-dash-up">← dashboard/up<span>0</span></div>
+        </div>
+        <div class="node"><b>Dashboard (browser)</b><small>WebAssembly PQC</small></div>
+      </div>
+      <p class="hint">Setiap panah melewati broker publik <b>broker.emqx.io</b> (tanpa login/ACL). Ranjang dan dashboard
+        masing-masing punya sesi PQC terpisah dengan Nurse Station. Topik berawalan <code id="prefix"></code>. Dashboard
+        ikut melihat frame ranjang ↔ stasiun di broker, tetapi tidak bisa membukanya karena kunci sesinya berbeda.</p>
+      <p class="hint" id="station-status"></p>
+    </section>
+
+    <section class="card">
+      <div class="bed-head">
+        <h2>Lalu lintas MQTT</h2>
+        <label class="check"><input id="log-data" type="checkbox" checked> tampilkan frame DATA</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Waktu</th><th>Topik</th><th>Arah</th><th>Frame</th><th>Byte</th><th>Isi</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Kejadian</h2>
+      <ul id="events" class="events"></ul>
+      <button id="forget" type="button" class="link-button">Lupakan kunci dan muat ulang</button>
+    </section>
+  </main>
+
+  <footer>Ambang adalah pengaturan demonstrasi, bukan standar klinis. FN-DSA masih prospektif; protokol LK3/1 belum diaudit independen.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

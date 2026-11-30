@@ -1,0 +1,17 @@
+.env
+.env.*
+# Private keys of the boards; pasted into Wokwi, never committed.
+wokwi/*/identity.h
+.pio/
+.vscode/
+# Local private keys and certificates.
+*.pem
+*.key
+*.p12
+*.pfx
+evidence/local/
+__pycache__/
+*.py[cod]
+*.exe
+*.o
+*.log

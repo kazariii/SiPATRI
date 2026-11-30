@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "author": "Projek Akhir Kriptografi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-lcd2004", "id": "lcd", "top": -170, "left": 160, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-pushbutton", "id": "tangani", "top": 170, "left": 200, "attrs": { "color": "green", "label": "TANGANI" } },
+    { "type": "wokwi-pushbutton", "id": "klem", "top": 250, "left": 200, "attrs": { "color": "yellow", "label": "KLEM" } },
+    { "type": "wokwi-led", "id": "led", "top": 40, "left": -190, "attrs": { "color": "red", "label": "Alarm" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 110, "left": -200, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 40, "left": -300, "attrs": { "volume": "0.1" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "lcd:VCC", "esp:VIN", "red", [] ],
+    [ "lcd:GND", "esp:GND.1", "black", [] ],
+    [ "lcd:SDA", "esp:D21", "green", [] ],
+    [ "lcd:SCL", "esp:D22", "blue", [] ],
+    [ "tangani:1.l", "esp:D32", "green", [] ],
+    [ "tangani:2.l", "esp:GND.1", "black", [] ],
+    [ "klem:1.l", "esp:D33", "yellow", [] ],
+    [ "klem:2.l", "esp:GND.1", "black", [] ],
+    [ "esp:D25", "r1:1", "red", [] ],
+    [ "r1:2", "led:A", "red", [] ],
+    [ "led:C", "esp:GND.2", "black", [] ],
+    [ "esp:D26", "buzzer:2", "red", [] ],
+    [ "buzzer:1", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}

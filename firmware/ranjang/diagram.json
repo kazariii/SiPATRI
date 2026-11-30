@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "author": "Projek Akhir Kriptografi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hx711", "id": "infus", "top": -140, "left": 180, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-mpu6050", "id": "imu", "top": 140, "left": 210, "attrs": {} },
+    { "type": "wokwi-servo", "id": "klem", "top": -150, "left": -260, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "panggil", "top": 230, "left": -230, "attrs": { "color": "blue", "label": "Panggil" } },
+    { "type": "wokwi-led", "id": "led", "top": 40, "left": -190, "attrs": { "color": "red", "label": "Alarm" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 110, "left": -200, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 40, "left": -300, "attrs": { "volume": "0.1" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "infus:VCC", "esp:VIN", "red", [] ],
+    [ "infus:GND", "esp:GND.1", "black", [] ],
+    [ "infus:DT", "esp:D5", "green", [] ],
+    [ "infus:SCK", "esp:D4", "blue", [] ],
+    [ "imu:VCC", "esp:3V3", "red", [] ],
+    [ "imu:GND", "esp:GND.1", "black", [] ],
+    [ "imu:SDA", "esp:D21", "green", [] ],
+    [ "imu:SCL", "esp:D22", "blue", [] ],
+    [ "klem:V+", "esp:VIN", "red", [] ],
+    [ "klem:GND", "esp:GND.2", "black", [] ],
+    [ "klem:PWM", "esp:D18", "orange", [] ],
+    [ "panggil:1.l", "esp:D32", "blue", [] ],
+    [ "panggil:2.l", "esp:GND.2", "black", [] ],
+    [ "esp:D25", "r1:1", "red", [] ],
+    [ "r1:2", "led:A", "red", [] ],
+    [ "led:C", "esp:GND.2", "black", [] ],
+    [ "esp:D26", "buzzer:2", "red", [] ],
+    [ "buzzer:1", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}

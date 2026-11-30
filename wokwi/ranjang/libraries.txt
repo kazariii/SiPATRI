@@ -1,0 +1,4 @@
+# Wokwi Library List (Arduino Library Manager; tidak perlu upload library kustom)
+PubSubClient@2.8.0
+HX711 Arduino Library@0.7.5
+ESP32Servo@3.2.1
