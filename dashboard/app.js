@@ -101,31 +101,51 @@ const view = {
       age * 1000 > STALE_MS ? "bad" : "on");
   },
   chart() {
-    const canvas = $("chart"), g = canvas.getContext("2d");
+    const canvas = $("chart");
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const scale = window.devicePixelRatio || 1;
+    const width = Math.round(w * scale), height = Math.round(h * scale);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const g = canvas.getContext("2d"), pad = 38, top = 12, bottom = h - 24;
+    g.setTransform(scale, 0, 0, scale, 0, 0);
     const style = getComputedStyle(document.documentElement);
-    const w = canvas.width, h = canvas.height, pad = 36;
     g.clearRect(0, 0, w, h);
-    g.font = "12px system-ui";
+    g.font = `12px ${style.getPropertyValue("--ui-font")}`;
     g.fillStyle = style.getPropertyValue("--muted");
     g.strokeStyle = style.getPropertyValue("--border");
     const now = Date.now(), max = Math.max(100, ...this.history.map(([, ml]) => ml)) * 1.1;
     for (let i = 0; i <= 4; i++) {
-      const y = pad / 2 + (h - pad) * i / 4;
+      const y = top + (bottom - top) * i / 4;
       g.beginPath(); g.moveTo(pad, y); g.lineTo(w - 8, y); g.stroke();
       g.fillText((max * (1 - i / 4)).toFixed(0), 2, y + 4);
     }
-    g.fillText("−10 menit", pad, h - 4);
-    g.fillText("sekarang", w - 64, h - 4);
+    g.fillText("−10 menit", pad, h - 5);
+    g.textAlign = "right";
+    g.fillText("sekarang", w - 8, h - 5);
+    g.textAlign = "left";
     if (this.history.length < 2) return;
     g.strokeStyle = style.getPropertyValue("--accent");
     g.lineWidth = 2;
     g.beginPath();
+    let firstX, lastX;
     this.history.forEach(([t, ml], i) => {
-      const x = pad + (w - pad - 8) * (1 - (now - t) / CHART_MS);
-      const y = pad / 2 + (h - pad) * (1 - ml / max);
+      const x = pad + (w - pad - 8) * Math.max(0, 1 - (now - t) / CHART_MS);
+      const y = bottom - (bottom - top) * ml / max;
+      if (i === 0) firstX = x;
       i ? g.lineTo(x, y) : g.moveTo(x, y);
+      lastX = x;
     });
     g.stroke();
+    g.lineTo(lastX, bottom);
+    g.lineTo(firstX, bottom);
+    g.closePath();
+    const fill = g.createLinearGradient(0, top, 0, bottom);
+    fill.addColorStop(0, style.getPropertyValue("--chart-fill"));
+    fill.addColorStop(1, "transparent");
+    g.fillStyle = fill;
+    g.fill();
     g.lineWidth = 1;
   },
 };
@@ -274,7 +294,8 @@ async function main() {
     }
     sessionPill();
   }, 500);
-  view.chart();
+  new ResizeObserver(() => view.chart()).observe($("chart"));
+  document.fonts.ready.then(() => view.chart());
 }
 
 main().catch((error) => {
