@@ -44,15 +44,27 @@ Proyek sudah siap dijalankan, tanpa setup:
 
 Urutan lengkap, skenario demo, dan cara menunjukkan keamanan di broker publik ada di **[docs/demo-infus.md](docs/demo-infus.md)**.
 
+### Benchmark S0–S6
+
+Pengukuran performa memakai dua ESP32 terpisah dengan kode kripto yang sama:
+
+| Bagian | Link |
+|---|---|
+| Penerima (peran Nurse Station) | <https://wokwi.com/projects/482101622135436289> |
+| Pengirim (peran Node Ranjang) | <https://wokwi.com/projects/482101667587035137> |
+
+Start penerima dulu, lalu pengirim. Pengirim menjalankan 31 iterasi per skenario lalu mencetak tabel ringkasan di serial monitor. Hasil yang sama juga dikirim ke topik `<prefix>/bench/result`.
+
 ## Struktur
 
 | Lokasi | Isi |
 |---|---|
 | `firmware/ranjang/`, `firmware/stasiun/` | Sketch, `diagram.json`, dan `libraries.txt` untuk tiap board |
+| `firmware/bench/` | Firmware benchmark S0–S6 (pengirim dan penerima) |
 | `firmware/common/pqc_link.*` | Transport MQTT bersama: satu klien MQTT, satu worker kripto, banyak sesi |
 | `firmware/lib/pqc-proof/src/` | Protokol LK3/1 (`pqc_session`) dan primitif portabel (`pqc_crypto`) untuk ESP32, PC, dan WebAssembly |
 | `firmware/lib/c-fn-dsa`, `firmware/lib/mlkem-native` | Sumber vendor FN-DSA dan ML-KEM (terkunci di `tools/pqc/sources.lock.json`) |
-| `wokwi/` | Berkas yang dipasang di kedua proyek Wokwi, hasil `tools/wokwi/bundle.py`; `identity.h` diabaikan Git |
+| `wokwi/` | Berkas yang dipasang di proyek Wokwi, hasil `tools/wokwi/bundle.py`; `identity.h` diabaikan Git |
 | `dashboard/` | Dashboard statis: `index.html`, `app.js`, `pqc.js`, `pqc.wasm`, `vendor/mqtt.esm.js` |
 | `tools/pqc_build.py` | Build library native, uji, dan `dashboard/pqc.wasm` dengan zig (tanpa OpenSSL) |
 | `tests/` | Uji sesi, uji keamanan pertukaran kunci, vektor kripto, dan uji WebAssembly |

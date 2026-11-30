@@ -1,0 +1,2 @@
+# Wokwi Library List (Arduino Library Manager; tidak perlu upload library kustom)
+PubSubClient@2.8.0
