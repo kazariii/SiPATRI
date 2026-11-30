@@ -1,7 +1,7 @@
 """Generate the flat, paste-ready Wokwi web projects for both ESP32 boards.
 
     python tools/pqc_build.py --skip-wasm      # native library (for key generation)
-    python tools/wokwi/bundle.py               # wokwi/ranjang/, wokwi/stasiun/, dashboard key
+    python tools/wokwi/bundle.py               # wokwi/ranjang/, wokwi/stasiun/, dashboard/dashboard-key.json
     python tools/wokwi/bundle.py --check       # also compile each bundle as-is with PlatformIO
 
 Wokwi web compiles Arduino sketches in the cloud from the files of a project. Custom
@@ -12,7 +12,8 @@ seven files, pasted one by one into wokwi.com:
 
 pqc_lib.c amalgamates the vendored ML-KEM-512 (mlkem-native) and FN-DSA-512 (c-fn-dsa,
 without key generation) sources; pqc.h/pqc.cpp merge the shared protocol and MQTT link
-code. identity.h holds this board's private demo key and is ignored by Git.
+code. identity.h holds this board's private demo key and is ignored by Git. The dashboard
+key is published with the dashboard on purpose, so anyone can open it.
 """
 import argparse
 import base64
@@ -34,6 +35,7 @@ CORE = LIB / "pqc-proof/src"
 COMMON = ROOT / "firmware/common"
 OUT = ROOT / "wokwi"
 KEYS = ROOT / "evidence/local/infus"
+DASHBOARD_KEY = ROOT / "dashboard/dashboard-key.json"
 BROKER = "broker.emqx.io"
 SECRET, PUBLIC = 1345, 897
 DEFINES = {
@@ -253,11 +255,11 @@ def main():
         for name in ("sketch.ino", "diagram.json", "libraries.txt"):
             write(folder / name, (ROOT / "firmware" / board / name).read_text(encoding="utf-8"))
         write(folder / "identity.h", identity_header(board, keys, prefix))
-    write(KEYS / "dashboard-key.json", dashboard_key(keys, prefix))
+    write(DASHBOARD_KEY, dashboard_key(keys, prefix))
     for board in BOARDS:
         sizes = ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted((OUT / board).iterdir()))
         print(f"wokwi/{board}: {sizes}")
-    print(f"topic prefix: {prefix}\ndashboard key: {(KEYS / 'dashboard-key.json').relative_to(ROOT)}")
+    print(f"topic prefix: {prefix}\ndashboard key: {DASHBOARD_KEY.relative_to(ROOT)}")
     if args.check:
         for board in BOARDS:
             check(board)

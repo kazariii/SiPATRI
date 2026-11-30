@@ -40,7 +40,7 @@ Proyek sudah siap dijalankan, tanpa setup:
 | Dashboard | <https://kazariii.github.io/SiPATRI/> |
 
 1. Buka kedua proyek Wokwi di jendela browser terpisah. Start Nurse Station dulu, lalu Node Ranjang setelah stasiun menampilkan `[WIFI] tersambung`.
-2. Buka dashboard, lalu pilih `dashboard-key.json` (dibagikan tim secara privat).
+2. Buka dashboard. Dashboard langsung tersambung ke Nurse Station tanpa berkas tambahan.
 
 Urutan lengkap, skenario demo, dan cara menunjukkan keamanan di broker publik ada di **[docs/demo-infus.md](docs/demo-infus.md)**.
 
@@ -70,7 +70,8 @@ python tools/wokwi/bundle.py --check            # kompilasi berkas tempel dengan
 ## Batasan
 
 - FN-DSA masih **prospektif** (belum FIPS 206 final), dan protokol LK3/1 belum diaudit secara independen.
-- Kunci identitas demo ditempel ke proyek Wokwi. Proyek Wokwi gratis dapat dilihat publik, sehingga kunci ini hanya untuk demo.
+- Kunci identitas demo ditempel ke proyek Wokwi, dan proyek Wokwi gratis dapat dilihat publik. Kunci dashboard juga sengaja dipublikasikan bersama halaman dashboard, sehingga siapa pun dapat membaca data yang diteruskan stasiun ke dashboard. Semua kunci ini hanya untuk demo.
+- Nurse Station hanya memegang satu sesi dashboard. Jika dashboard dibuka beberapa orang sekaligus, sesinya bergantian saling menggantikan.
 - Waktu dan RNG berasal dari simulator. Hasil ukur di Wokwi: satu langkah tanda tangan FN-DSA (M2 di stasiun, M3 di ranjang) memakan 5,5–5,9 detik simulasi, sehingga handshake ESP↔ESP selesai dalam ±12–15 detik simulasi.
 - MQTT QoS 0 di broker publik: pesan dapat hilang dan broker dapat dibanjiri. Protokol menolak pesan palsu, tetapi tidak menjamin ketersediaan.
 - Metadata (topik, ukuran, waktu) tetap terlihat siapa pun di broker.

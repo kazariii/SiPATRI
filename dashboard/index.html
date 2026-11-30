@@ -18,16 +18,9 @@
     </div>
   </header>
 
-  <section id="key-panel" class="card">
-    <h2>Muat kunci dashboard</h2>
-    <p>Dashboard adalah client PQC terhadap Nurse Station. Kunci privatnya tidak di-hosting: pilih berkas
-      <code>dashboard-key.json</code> (dibuat oleh <code>tools/wokwi/bundle.py</code>). Kunci hanya diproses di browser ini.</p>
-    <label class="file">
-      <input id="key-file" type="file" accept=".json,application/json">
-      Pilih dashboard-key.json
-    </label>
-    <label class="check"><input id="key-remember" type="checkbox"> Ingat di browser ini (localStorage)</label>
-    <p id="key-error" class="error" hidden></p>
+  <section id="start-panel" class="card">
+    <p id="start-status">Memuat kunci dashboard dan modul PQC…</p>
+    <p id="start-error" class="error" hidden></p>
   </section>
 
   <main id="app" hidden>
@@ -84,11 +77,10 @@
     <section class="card">
       <h2>Kejadian</h2>
       <ul id="events" class="events"></ul>
-      <button id="forget" type="button" class="link-button">Lupakan kunci dan muat ulang</button>
     </section>
   </main>
 
-  <footer>Ambang adalah pengaturan demonstrasi, bukan standar klinis. FN-DSA masih prospektif; protokol LK3/1 belum diaudit independen.</footer>
+  <footer>Ambang adalah pengaturan demonstrasi, bukan standar klinis. Kunci dashboard sengaja dipublikasikan untuk demo, sehingga siapa pun yang membuka halaman ini dapat membaca datanya. FN-DSA masih prospektif; protokol LK3/1 belum diaudit independen.</footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -75,4 +75,4 @@ Selama tanda tangan berlangsung dan selama PubSubClient busy-wait (dibatasi sock
 
 ## Batasan
 
-Randomness ESP32 diambil setelah Wi-Fi aktif. Waktu dan keberhasilan di Wokwi adalah hasil simulator, bukan bukti entropy RNG papan fisik, ketahanan side-channel, atau kecepatan hardware. Implementasi ChaCha20/Poly1305 portabel ini ditulis untuk konstan-waktu, tetapi belum dianalisis side-channel. Kunci demo di proyek Wokwi publik tidak boleh dipakai di luar demo.
+Randomness ESP32 diambil setelah Wi-Fi aktif. Waktu dan keberhasilan di Wokwi adalah hasil simulator, bukan bukti entropy RNG papan fisik, ketahanan side-channel, atau kecepatan hardware. Implementasi ChaCha20/Poly1305 portabel ini ditulis untuk konstan-waktu, tetapi belum dianalisis side-channel. Kunci demo di proyek Wokwi publik tidak boleh dipakai di luar demo. Kunci dashboard juga sengaja dipublikasikan bersama halaman dashboard, sehingga kerahasiaan data stasiun → dashboard tidak berlaku pada demo ini; sesi ranjang ↔ stasiun tidak terpengaruh.

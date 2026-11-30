@@ -8,7 +8,7 @@ Semua berjalan di browser, tanpa instalasi apa pun: dua proyek ESP32 di wokwi.co
 | Node Ranjang 01 (ESP32) | <https://wokwi.com/projects/482097322367118337> |
 | Dashboard | <https://kazariii.github.io/SiPATRI/> |
 
-Dashboard juga memerlukan berkas `dashboard-key.json`, yang dibagikan tim secara privat. Berkas ini tidak ada di repo karena berisi kunci privat dashboard.
+Dashboard langsung tersambung tanpa berkas tambahan, karena kunci demonya ikut dipublikasikan bersama halaman.
 
 ## 1. Jalankan simulasi
 
@@ -36,9 +36,11 @@ Baris `duplikat, sudah ditangani` dan `antrean kripto penuh` normal muncul selam
 ## 2. Dashboard
 
 1. Buka <https://kazariii.github.io/SiPATRI/>.
-2. Pilih `dashboard-key.json`. Pill **Sesi PQC aktif** akan menyala setelah stasiun menandatangani M2 untuk dashboard (±6 detik simulasi).
+2. Tunggu pill **Sesi PQC aktif** menyala. Ini terjadi setelah stasiun menandatangani M2 untuk dashboard (±6 detik simulasi).
 
-Halaman ini tidak memuat kunci apa pun. Tanpa `dashboard-key.json`, pengunjung tidak bisa membentuk sesi dengan Nurse Station, karena stasiun hanya menerima public key dashboard yang sudah dipin. Opsi *Ingat di browser ini* menyimpan kunci di `localStorage` browser tersebut; tekan *Lupakan kunci* untuk menghapusnya.
+Kunci dashboard (`dashboard/dashboard-key.json`) sengaja dipublikasikan, sehingga siapa pun yang membuka halaman dapat membaca data yang diteruskan stasiun. Perintah ke ranjang tetap aman: stasiun mengabaikan semua pesan dari dashboard, dan perintah TANGANI/KLEM berjalan di sesi ranjang yang kuncinya berbeda.
+
+Nurse Station hanya memegang satu sesi dashboard. Jika beberapa orang membuka dashboard bersamaan, sesi terakhir yang terbentuk menggantikan sesi sebelumnya. Dashboard yang tergeser akan melakukan handshake ulang setelah 60 detik tanpa data, lalu menggeser dashboard lain. Untuk presentasi, cukup satu orang membuka dashboard dan membagikan layarnya.
 
 Dashboard menampilkan:
 

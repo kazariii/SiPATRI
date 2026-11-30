@@ -1,5 +1,5 @@
 // Static dashboard: an LK3/1 client of the Nurse Station over MQTT/WebSocket.
-// No server besides the public broker; the private key is loaded from a local file.
+// No server besides the public broker; the demo key is published next to this page.
 import mqtt from "./vendor/mqtt.esm.js";
 import { loadPqc, Event, frameName, IDENTITY_SIZE } from "./pqc.js";
 
@@ -7,7 +7,6 @@ import { loadPqc, Event, frameName, IDENTITY_SIZE } from "./pqc.js";
 // Wokwi tab sends its 2 s status far less often.
 const RETRY_MS = 8000, KEY_RETRY_MS = 45000, HANDSHAKE_MS = 120000, SILENCE_MS = 60000, STALE_MS = 10000;
 const CHART_MS = 10 * 60 * 1000, LOG_ROWS = 200;
-const STORAGE = "infus-pqc-dashboard-key";
 const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 
@@ -22,26 +21,11 @@ function parseKey(text) {
   return { prefix: key.prefix, broker: key.broker, identity };
 }
 
-async function chooseKey() {
-  const stored = localStorage.getItem(STORAGE);
-  if (stored) {
-    try { return parseKey(stored); } catch { localStorage.removeItem(STORAGE); }
-  }
-  return new Promise((resolve) => {
-    $("key-file").addEventListener("change", async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const key = parseKey(text);
-        if ($("key-remember").checked) localStorage.setItem(STORAGE, text);
-        resolve(key);
-      } catch (error) {
-        $("key-error").hidden = false;
-        $("key-error").textContent = error.message;
-      }
-    });
-  });
+// The key is public on purpose: anyone who opens the dashboard can connect.
+async function loadKey() {
+  const response = await fetch(new URL("./dashboard-key.json", import.meta.url), { cache: "no-cache" });
+  if (!response.ok) throw new Error(`dashboard-key.json tidak ditemukan (HTTP ${response.status})`);
+  return parseKey(await response.text());
 }
 
 // ---------- view ----------
@@ -148,11 +132,10 @@ const view = {
 
 // ---------- PQC client of the Nurse Station ----------
 async function main() {
-  const key = await chooseKey();
-  $("key-panel").hidden = true;
+  const key = await loadKey();
+  $("start-panel").hidden = true;
   $("app").hidden = false;
   $("prefix").textContent = `${key.prefix}/`;
-  $("forget").addEventListener("click", () => { localStorage.removeItem(STORAGE); location.reload(); });
 
   const pqc = await loadPqc();
   const channel = pqc.channel(false, key.identity);
@@ -295,7 +278,9 @@ async function main() {
 }
 
 main().catch((error) => {
-  $("key-error").hidden = false;
-  $("key-error").textContent = `Gagal memulai: ${error.message}`;
+  $("start-panel").hidden = false;
+  $("start-status").hidden = true;
+  $("start-error").hidden = false;
+  $("start-error").textContent = `Gagal memulai: ${error.message}`;
   console.error(error);
 });
