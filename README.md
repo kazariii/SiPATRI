@@ -31,11 +31,18 @@ Perawat menekan **TANGANI** untuk membisukan buzzer stasiun dan menghapus alarm 
 
 ## Menjalankan
 
-Panduan langkah demi langkah ada di **[docs/demo-infus.md](docs/demo-infus.md)**. Ringkasnya:
+Proyek sudah siap dijalankan, tanpa setup:
 
-1. `python tools/wokwi/bundle.py` membuat `wokwi/ranjang/` dan `wokwi/stasiun/` serta kunci dashboard.
-2. Di wokwi.com, buat dua proyek ESP32. Tempel ketujuh berkas dari masing-masing folder satu per satu, tanpa `.bin` dan tanpa library berbayar.
-3. Buka dashboard (GitHub Pages atau `python -m http.server -d dashboard`), lalu muat `dashboard-key.json`.
+| Bagian | Link |
+|---|---|
+| Nurse Station (ESP32, Wokwi) | <https://wokwi.com/projects/482097071980702721> |
+| Node Ranjang 01 (ESP32, Wokwi) | <https://wokwi.com/projects/482097322367118337> |
+| Dashboard | <https://kazariii.github.io/SiPATRI/> |
+
+1. Buka kedua proyek Wokwi di jendela browser terpisah. Start Nurse Station dulu, lalu Node Ranjang setelah stasiun menampilkan `[WIFI] tersambung`.
+2. Buka dashboard, lalu pilih `dashboard-key.json` (dibagikan tim secara privat).
+
+Urutan lengkap, skenario demo, dan cara menunjukkan keamanan di broker publik ada di **[docs/demo-infus.md](docs/demo-infus.md)**.
 
 ## Struktur
 
@@ -45,7 +52,7 @@ Panduan langkah demi langkah ada di **[docs/demo-infus.md](docs/demo-infus.md)**
 | `firmware/common/pqc_link.*` | Transport MQTT bersama: satu klien MQTT, satu worker kripto, banyak sesi |
 | `firmware/lib/pqc-proof/src/` | Protokol LK3/1 (`pqc_session`) dan primitif portabel (`pqc_crypto`) untuk ESP32, PC, dan WebAssembly |
 | `firmware/lib/c-fn-dsa`, `firmware/lib/mlkem-native` | Sumber vendor FN-DSA dan ML-KEM (terkunci di `tools/pqc/sources.lock.json`) |
-| `wokwi/` | Berkas datar siap tempel, hasil `tools/wokwi/bundle.py`; `identity.h` diabaikan Git |
+| `wokwi/` | Berkas yang dipasang di kedua proyek Wokwi, hasil `tools/wokwi/bundle.py`; `identity.h` diabaikan Git |
 | `dashboard/` | Dashboard statis: `index.html`, `app.js`, `pqc.js`, `pqc.wasm`, `vendor/mqtt.esm.js` |
 | `tools/pqc_build.py` | Build library native, uji, dan `dashboard/pqc.wasm` dengan zig (tanpa OpenSSL) |
 | `tests/` | Uji sesi, uji keamanan pertukaran kunci, vektor kripto, dan uji WebAssembly |
